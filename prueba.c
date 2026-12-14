@@ -1,13 +1,17 @@
 #include <stdio.h>
 
 int main() {
-    int a = 8;
-    int b = -8;
-    int cero = 0;
+    int c;
 
-    printf("8.0 / 0.0  = %d\n", a / cero);
-    printf("-8.0 / 0.0 = %d\n", b / cero);
-    printf("0.0 / 0.0  = %d\n", cero / cero);
+    for (int i = 1; i <= 3; i++) {
+        printf("Intento %d - Escribe una letra: ", i);
+        c = getchar();
+
+        printf("Escribiste: %c\n\n", c);
+
+        // Limpia el salto de línea (Enter) que queda en el búfer
+        while (getchar() != '\n'); 
+    }
 
     return 0;
 }

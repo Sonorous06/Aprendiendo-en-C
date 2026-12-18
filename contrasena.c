@@ -97,20 +97,19 @@ int main(void)
         puntos++;
     }
 
+    printf("Puntos :  %d/6\n", puntos);
+
     if (puntos <= 2)
     {
         printf("tu clave es DEBIL\n");
-        printf("Puntos 0/2 : %d\n", puntos);
     }
     else if (puntos <= 4)
     {
         printf("tu clave es MEDIA\n");
-        printf("Puntos 3/4 : %d\n", puntos);
     }
     else
     {
         printf("tu clave es FUERTE\n");
-        printf("Puntos 5/6 : %d\n", puntos);
     }
 
     return 0;

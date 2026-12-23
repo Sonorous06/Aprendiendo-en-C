@@ -2,9 +2,21 @@
 #include <string.h> //para strlen
 #include <ctype.h>  //para clasificar caracteres
 
+// CONTADORES...
+// Imagina que mayus es una casa, y dentro de ella hay un número escrito: el 0.
+// Sin puntero (como sumar): le das a la función una foto de la casa.
+// Puede rayar la foto todo lo que quiera, pero la casa no cambia.
+// Con puntero: le das a la función la dirección de la casa.
+// Así puede ir a la casa y cambiar el número que hay dentro.
+// Eso es lo que necesitas: que la función vaya a las casas de main y cambie los contadores.
+
+void mostrarVeredicto(int puntos);
+void quitarSaltoDeLinea(char contrasena[]);
+int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbolos);
+void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios);
+
 int main(void)
 {
-
     // caben 62 ('\n' y '\0')
     char contrasena[64] = {0};
 
@@ -26,6 +38,47 @@ int main(void)
         return 1;
     }
 
+    quitarSaltoDeLinea(contrasena);
+
+    size_t longitud = strlen(contrasena);
+
+    contarCaracteres(contrasena, longitud, &mayus, &minus, &numeros, &simbolos, &espacios);
+
+    printf("Contrasena : %s\n", contrasena);
+    printf("Longitud : %zu\n", strlen(contrasena));
+    printf("Mayuscula : %d\n", mayus);
+    printf("Minuscula : %d\n", minus);
+    printf("Numeros : %d\n", numeros);
+    printf("Simbolos : %d\n", simbolos);
+    printf("Espacios :%d\n", espacios);
+
+    puntos = calcularPuntos(longitud, mayus, minus, numeros, simbolos);
+
+    printf("Puntos :  %d/6\n", puntos);
+    mostrarVeredicto(puntos);
+    return 0;
+}
+
+
+// FUNCIONES
+void mostrarVeredicto(int puntos)
+{
+    if (puntos <= 2)
+    {
+        printf("tu clave es DEBIL\n");
+    }
+    else if (puntos <= 4)
+    {
+        printf("tu clave es MEDIA\n");
+    }
+    else
+    {
+        printf("tu clave es FUERTE\n");
+    }
+}
+
+void quitarSaltoDeLinea(char contrasena[])
+{
     // strlen cuenta lo que escribio el usuario (gato\n = 5)
     size_t longitud = strlen(contrasena);
 
@@ -34,43 +87,11 @@ int main(void)
         // \0 , significa , la cadena termino aqui , al ponerlo donde estaba el \n , la clave termina justo antes del enter
         contrasena[longitud - 1] = '\0';
     }
+}
 
-    longitud = strlen(contrasena);
-
-    for (size_t i = 0; i < longitud; i++)
-    {
-        // si es mayuscula
-        if (isupper((unsigned char)contrasena[i]))
-        {
-            mayus++;
-        }
-        // si es minuscula
-        else if (islower((unsigned char)contrasena[i]))
-        {
-            minus++;
-        }
-        // si es numero
-        else if (isdigit((unsigned char)contrasena[i]))
-        {
-            numeros++;
-        }
-        // si es simbolo
-        else if (ispunct((unsigned char)contrasena[i]))
-        {
-            simbolos++;
-        }
-        else if (isspace((unsigned char)contrasena[i]))
-        {
-            espacios++;
-        }
-    }
-    printf("Contrasena : %s\n", contrasena);
-    printf("Longitud : %zu\n", strlen(contrasena));
-    printf("Mayuscula : %d\n", mayus);
-    printf("Minuscula : %d\n", minus);
-    printf("Numeros : %d\n", numeros);
-    printf("Simbolos : %d\n", simbolos);
-    printf("Espacios :%d\n", espacios);
+int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbolos)
+{
+    int puntos = 0;
 
     if (longitud >= 8)
     {
@@ -96,21 +117,38 @@ int main(void)
     {
         puntos++;
     }
+    return puntos;
+}
 
-    printf("Puntos :  %d/6\n", puntos);
-
-    if (puntos <= 2)
+void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios)
+{
+    for (size_t i = 0; i < longitud; i++)
     {
-        printf("tu clave es DEBIL\n");
+        // si es mayuscula
+        if (isupper((unsigned char)contrasena[i]))
+        {
+            //Mayus ya no es un numero , es la direccion del contador
+            //mayus++;   ---> ya no sirve , sumaria 1 a la direccion , no al contador
+            (*mayus)++;
+        }
+        // si es minuscula
+        else if (islower((unsigned char)contrasena[i]))
+        {
+            (*minus)++;
+        }
+        // si es numero
+        else if (isdigit((unsigned char)contrasena[i]))
+        {
+            (*numeros)++;
+        }
+        // si es simbolo
+        else if (ispunct((unsigned char)contrasena[i]))
+        {
+            (*simbolos)++;
+        }
+        else if (isspace((unsigned char)contrasena[i]))
+        {
+            (*espacios)++;
+        }
     }
-    else if (puntos <= 4)
-    {
-        printf("tu clave es MEDIA\n");
-    }
-    else
-    {
-        printf("tu clave es FUERTE\n");
-    }
-
-    return 0;
 }

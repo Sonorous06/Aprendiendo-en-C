@@ -14,6 +14,7 @@ void mostrarVeredicto(int puntos);
 void quitarSaltoDeLinea(char contrasena[]);
 int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbolos);
 void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios);
+int estaFiltrada(char contrasena[]);
 
 int main(void)
 {
@@ -39,6 +40,7 @@ int main(void)
     }
 
     quitarSaltoDeLinea(contrasena);
+    int filtrada = estaFiltrada(contrasena);
 
     size_t longitud = strlen(contrasena);
 
@@ -54,11 +56,17 @@ int main(void)
 
     puntos = calcularPuntos(longitud, mayus, minus, numeros, simbolos);
 
+    if (filtrada == 1)
+    {
+        printf("ATENCION Esta contrasena aparece en una lista de filtradas\n");
+        puntos = 0;
+    }
+    
+
     printf("Puntos :  %d/6\n", puntos);
     mostrarVeredicto(puntos);
     return 0;
 }
-
 
 // FUNCIONES
 void mostrarVeredicto(int puntos)
@@ -127,8 +135,8 @@ void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus
         // si es mayuscula
         if (isupper((unsigned char)contrasena[i]))
         {
-            //Mayus ya no es un numero , es la direccion del contador
-            //mayus++;   ---> ya no sirve , sumaria 1 a la direccion , no al contador
+            // Mayus ya no es un numero , es la direccion del contador
+            // mayus++;   ---> ya no sirve , sumaria 1 a la direccion , no al contador
             (*mayus)++;
         }
         // si es minuscula
@@ -151,4 +159,30 @@ void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus
             (*espacios)++;
         }
     }
+}
+
+int estaFiltrada(char contrasena[])
+{
+    FILE *archivo = fopen("filtradas.txt", "r");
+    if (archivo == NULL)
+    {
+        printf("No se pudo abrir filtradas.txt\n");
+        return 0;
+    }
+
+    char linea[64] = {0};
+
+    while (fgets(linea, sizeof(linea), archivo) != NULL)
+    {
+        quitarSaltoDeLinea(linea);
+
+        if (strcmp(linea, contrasena) == 0)
+        {
+            fclose(archivo);
+            return 1;
+        }
+    }
+
+    fclose(archivo);
+    return 0;
 }

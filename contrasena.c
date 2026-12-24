@@ -15,56 +15,101 @@ void quitarSaltoDeLinea(char contrasena[]);
 int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbolos);
 void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios);
 int estaFiltrada(char contrasena[]);
+void limpiarBuffer(void);
 
 int main(void)
 {
     // caben 62 ('\n' y '\0')
     char contrasena[64] = {0};
 
-    // variables de contadores
-    int mayus = 0;
-    int minus = 0;
-    int numeros = 0;
-    int simbolos = 0;
-    int espacios = 0;
+    // variable para elegir opcion
+    int opcion = 1;
 
-    // variable para medir la puntuacion
-    int puntos = 0;
-
-    printf("Escribe una contrasena : ");
-
-    if (fgets(contrasena, sizeof(contrasena), stdin) == NULL)
+    do
     {
-        printf("No se pudo leer la contrasena\n");
-        return 1;
-    }
+        // variables de contadores
+        int mayus = 0;
+        int minus = 0;
+        int numeros = 0;
+        int simbolos = 0;
+        int espacios = 0;
 
-    quitarSaltoDeLinea(contrasena);
-    int filtrada = estaFiltrada(contrasena);
+        // variable para medir la puntuacion
+        int puntos = 0;
 
-    size_t longitud = strlen(contrasena);
+        printf("=== ANALIZADOR DE CONTRASENAS ===\n");
+        printf("1. Analizar una contrasena\n");
+        printf("2. Salir\n");
+        printf("Elige una opcion : ");
 
-    contarCaracteres(contrasena, longitud, &mayus, &minus, &numeros, &simbolos, &espacios);
+        int leidos = scanf("%d", &opcion);
+        limpiarBuffer();
 
-    printf("Contrasena : %s\n", contrasena);
-    printf("Longitud : %zu\n", strlen(contrasena));
-    printf("Mayuscula : %d\n", mayus);
-    printf("Minuscula : %d\n", minus);
-    printf("Numeros : %d\n", numeros);
-    printf("Simbolos : %d\n", simbolos);
-    printf("Espacios :%d\n", espacios);
+        if (leidos == EOF)
+        {
+            printf("Bye\n");
+            return 0;
+        }
 
-    puntos = calcularPuntos(longitud, mayus, minus, numeros, simbolos);
+        if (leidos != 1)
+        {
+            printf("Opcion no valida\n");
+            continue;
+        }
 
-    if (filtrada == 1)
-    {
-        printf("ATENCION Esta contrasena aparece en una lista de filtradas\n");
-        puntos = 0;
-    }
-    
+        if (opcion == 1)
+        {
+            printf("Escribe una contrasena : ");
 
-    printf("Puntos :  %d/6\n", puntos);
-    mostrarVeredicto(puntos);
+            if (fgets(contrasena, sizeof(contrasena), stdin) == NULL)
+            {
+                printf("No se pudo leer la contrasena\n");
+                continue;
+            }
+
+            if (strchr(contrasena, '\n') == NULL)
+            {
+                printf("Contrasena demasiado larga (maximo 62 caracteres)\n");
+                limpiarBuffer();
+                continue;
+            }
+
+            quitarSaltoDeLinea(contrasena);
+            int filtrada = estaFiltrada(contrasena);
+
+            size_t longitud = strlen(contrasena);
+
+            contarCaracteres(contrasena, longitud, &mayus, &minus, &numeros, &simbolos, &espacios);
+
+            printf("Contrasena : %s\n", contrasena);
+            printf("Longitud : %zu\n", strlen(contrasena));
+            printf("Mayuscula : %d\n", mayus);
+            printf("Minuscula : %d\n", minus);
+            printf("Numeros : %d\n", numeros);
+            printf("Simbolos : %d\n", simbolos);
+            printf("Espacios :%d\n", espacios);
+
+            puntos = calcularPuntos(longitud, mayus, minus, numeros, simbolos);
+
+            if (filtrada == 1)
+            {
+                printf("ATENCION Esta contrasena aparece en una lista de filtradas\n");
+                puntos = 0;
+            }
+
+            printf("Puntos : %d/6\n", puntos);
+            mostrarVeredicto(puntos);
+        }
+        else if (opcion == 2)
+        {
+            printf("Bye\n");
+            return 0;
+        }
+        else
+        {
+        printf("Opcion no valida\n");
+        }
+    } while (opcion != 2);
     return 0;
 }
 
@@ -185,4 +230,13 @@ int estaFiltrada(char contrasena[])
 
     fclose(archivo);
     return 0;
+}
+
+void limpiarBuffer(void)
+{
+    int ch;
+    do
+    {
+        ch = getchar();
+    } while (ch != '\n' && ch != EOF);
 }

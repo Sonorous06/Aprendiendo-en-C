@@ -15,6 +15,8 @@ void quitarSaltoDeLinea(char contrasena[]);
 int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbolos);
 void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios);
 int estaFiltrada(char contrasena[]);
+void aMinusculas(char origen[], char destino[]);
+void quitarEspacio(char contrasena[]);
 void limpiarBuffer(void);
 
 int main(void)
@@ -75,6 +77,7 @@ int main(void)
             }
 
             quitarSaltoDeLinea(contrasena);
+            quitarEspacio(contrasena);
             int filtrada = estaFiltrada(contrasena);
 
             size_t longitud = strlen(contrasena);
@@ -107,7 +110,7 @@ int main(void)
         }
         else
         {
-        printf("Opcion no valida\n");
+            printf("Opcion no valida\n");
         }
     } while (opcion != 2);
     return 0;
@@ -139,6 +142,19 @@ void quitarSaltoDeLinea(char contrasena[])
     {
         // \0 , significa , la cadena termino aqui , al ponerlo donde estaba el \n , la clave termina justo antes del enter
         contrasena[longitud - 1] = '\0';
+    }
+}
+
+void quitarEspacio(char contrasena[])
+{
+    size_t longitud = strlen(contrasena);
+
+    // mientras quede texto y el ultimo caracter sea espacio
+    while (longitud > 0 && isspace((unsigned char)contrasena[longitud - 1]))
+    {
+        // Cortamos la cadena en esa posición
+        contrasena[longitud - 1] = '\0';
+        longitud--; // Retrocedemos una posición para revisar el carácter anterior
     }
 }
 
@@ -208,6 +224,8 @@ void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus
 
 int estaFiltrada(char contrasena[])
 {
+    char copia[64] = {0};
+    aMinusculas(contrasena, copia);
     FILE *archivo = fopen("filtradas.txt", "r");
     if (archivo == NULL)
     {
@@ -216,12 +234,16 @@ int estaFiltrada(char contrasena[])
     }
 
     char linea[64] = {0};
+    char lineaMin[64] = {0};
 
     while (fgets(linea, sizeof(linea), archivo) != NULL)
     {
         quitarSaltoDeLinea(linea);
+        aMinusculas(linea, lineaMin);
 
-        if (strcmp(linea, contrasena) == 0)
+        // strcmp compara letra por letra de forma exacta
+        // lineaMin se compara con copia , antes era linea con contrasena
+        if (strcmp(lineaMin, copia) == 0)
         {
             fclose(archivo);
             return 1;
@@ -230,6 +252,21 @@ int estaFiltrada(char contrasena[])
 
     fclose(archivo);
     return 0;
+}
+
+void aMinusculas(char origen[], char destino[])
+{
+    // medir cuantas letras tiene origen
+    size_t longitud = strlen(origen);
+
+    // recorrer cada posicion
+    for (size_t i = 0; i < longitud; i++)
+    {
+        // guardar en destino la letra en minuscula
+        destino[i] = (tolower((unsigned char)origen[i]));
+    }
+    // cerrar la cadena
+    destino[longitud] = '\0';
 }
 
 void limpiarBuffer(void)

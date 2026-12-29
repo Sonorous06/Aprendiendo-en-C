@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h> //para strlen
 #include <ctype.h>  //para clasificar caracteres
+#include <math.h>   // para operaciones matematicas
 
 // CONTADORES...
 // Imagina que mayus es una casa, y dentro de ella hay un número escrito: el 0.
@@ -14,6 +15,7 @@ void mostrarVeredicto(int puntos);
 void quitarSaltoDeLinea(char contrasena[]);
 int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbolos);
 void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios);
+double calcularEntropia(size_t longitud, int mayus, int minus, int numeros, int simbolos);
 int estaFiltrada(char contrasena[]);
 void aMinusculas(char origen[], char destino[]);
 void quitarEspacio(char contrasena[]);
@@ -93,6 +95,10 @@ int main(void)
             printf("Espacios :%d\n", espacios);
 
             puntos = calcularPuntos(longitud, mayus, minus, numeros, simbolos);
+
+            double entropia = calcularEntropia(longitud, mayus, minus, numeros, simbolos);
+
+            printf("Entropia : %.1f bits\n", entropia );
 
             if (filtrada == 1)
             {
@@ -187,6 +193,40 @@ int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbo
         puntos++;
     }
     return puntos;
+}
+
+// la entropia es una cantidad , cuantas combinaciones hay que probar , expresada como potencia de 2
+// mientras mas bits mas dificil y cada bit extra duplica la dificultad
+double calcularEntropia(size_t longitud, int mayus, int minus, int numeros, int simbolos)
+{
+    int alfabeto = 0;
+
+    // en palabras , si hay al menos una mayuscula , se tiene que probar las 26 mayusculas
+    if (mayus >= 1)
+    {
+        alfabeto += 26;
+    }
+    if (minus >= 1)
+    {
+        alfabeto += 26;
+    }
+    if (numeros >= 1)
+    {
+        alfabeto += 10;
+    }
+    if (simbolos >= 1)
+    {
+        alfabeto += 32;
+    }
+
+    // log(0) es infinito negativo , se creo el if para evitarlo
+    if (alfabeto == 0)
+    {
+        return 0.0;
+    }
+
+    double entropia = longitud * log2(alfabeto);
+    return entropia;
 }
 
 void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios)

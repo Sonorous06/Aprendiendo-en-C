@@ -14,7 +14,7 @@
 void mostrarVeredicto(int puntos);
 void quitarSaltoDeLinea(char contrasena[]);
 int calcularPuntos(size_t longitud, int mayus, int minus, int numeros, int simbolos);
-void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios);
+void contarCaracteres(char contrasena[], int *mayus, int *minus, int *numeros, int *simbolos, int *espacios);
 double calcularEntropia(size_t longitud, int mayus, int minus, int numeros, int simbolos);
 int estaFiltrada(char contrasena[]);
 void aMinusculas(char origen[], char destino[]);
@@ -84,7 +84,7 @@ int main(void)
 
             size_t longitud = strlen(contrasena);
 
-            contarCaracteres(contrasena, longitud, &mayus, &minus, &numeros, &simbolos, &espacios);
+            contarCaracteres(contrasena, &mayus, &minus, &numeros, &simbolos, &espacios);
 
             printf("Contrasena : %s\n", contrasena);
             printf("Longitud : %zu\n", strlen(contrasena));
@@ -98,7 +98,7 @@ int main(void)
 
             double entropia = calcularEntropia(longitud, mayus, minus, numeros, simbolos);
 
-            printf("Entropia : %.1f bits\n", entropia );
+            printf("Entropia : %.1f bits\n", entropia);
 
             if (filtrada == 1)
             {
@@ -229,36 +229,42 @@ double calcularEntropia(size_t longitud, int mayus, int minus, int numeros, int 
     return entropia;
 }
 
-void contarCaracteres(char contrasena[], size_t longitud, int *mayus, int *minus, int *numeros, int *simbolos, int *espacios)
+void contarCaracteres(char contrasena[], int *mayus, int *minus, int *numeros, int *simbolos, int *espacios)
 {
-    for (size_t i = 0; i < longitud; i++)
+    // PUNTEROOOS
+    //  p es una direccion de memoria , el papel con la direccion escrita
+    char *p = contrasena;
+
+    // la condicion se lee como 'mientras lo que hay donde apunta p no sea el fin de la cadena'
+    while (*p != '\0')
     {
         // si es mayuscula
-        if (isupper((unsigned char)contrasena[i]))
+        if (isupper((unsigned char)*p))
         {
             // Mayus ya no es un numero , es la direccion del contador
             // mayus++;   ---> ya no sirve , sumaria 1 a la direccion , no al contador
             (*mayus)++;
         }
         // si es minuscula
-        else if (islower((unsigned char)contrasena[i]))
+        else if (islower((unsigned char)*p))
         {
             (*minus)++;
         }
         // si es numero
-        else if (isdigit((unsigned char)contrasena[i]))
+        else if (isdigit((unsigned char)*p))
         {
             (*numeros)++;
         }
         // si es simbolo
-        else if (ispunct((unsigned char)contrasena[i]))
+        else if (ispunct((unsigned char)*p))
         {
             (*simbolos)++;
         }
-        else if (isspace((unsigned char)contrasena[i]))
+        else if (isspace((unsigned char)*p))
         {
             (*espacios)++;
         }
+        p++;
     }
 }
 
@@ -296,17 +302,22 @@ int estaFiltrada(char contrasena[])
 
 void aMinusculas(char origen[], char destino[])
 {
-    // medir cuantas letras tiene origen
-    size_t longitud = strlen(origen);
+    // punteros
+    char *o = origen;
+    char *d = destino;
 
-    // recorrer cada posicion
-    for (size_t i = 0; i < longitud; i++)
+    // sigue mientras el dedo que lee no llegue al fin de origen
+    while (*o != '\0') 
     {
-        // guardar en destino la letra en minuscula
-        destino[i] = (tolower((unsigned char)origen[i]));
+        // "en la casa donde apunta d, guarda lo que está a la derecha del =
+        *d = tolower((unsigned char)*o);
+        o++; //
+        d++; // los dos dedos avanzan a la casa siguiente
     }
-    // cerrar la cadena
-    destino[longitud] = '\0';
+
+    // destino[longitud] = '\0';	cuenta posiciones desde el inicio (necesita strlen)
+    // para cerrar la cadena , pero lo que se guarda a la derecha es '\0'
+    *d = '\0';
 }
 
 void limpiarBuffer(void)
